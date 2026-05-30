@@ -1,0 +1,638 @@
+/* ─────────────────────────────────────────────────────────────
+   index.css  –  VectorShift Pipeline Builder
+   Dark, engineering-grade design system
+   ───────────────────────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
+
+/* ── Design Tokens ────────────────────────────────────────── */
+:root {
+  /* Surfaces */
+  --bg:           #0b0e17;
+  --surface:      #131722;
+  --surface-2:    #1a2030;
+  --surface-3:    #1f2840;
+
+  /* Borders */
+  --border:       #252d45;
+  --border-hover: #3a4870;
+  --border-focus: #5b7cf6;
+
+  /* Brand accents */
+  --accent:       #5b7cf6;
+  --accent-soft:  rgba(91, 124, 246, 0.14);
+  --accent-glow:  rgba(91, 124, 246, 0.35);
+  --accent-2:     #a78bfa;
+
+  /* Semantic palette */
+  --green:        #34d399;
+  --amber:        #fbbf24;
+  --rose:         #fb7185;
+  --cyan:         #22d3ee;
+  --orange:       #fb923c;
+
+  /* Typography */
+  --text-primary:   #e8ecf4;
+  --text-secondary: #8b93b0;
+  --text-muted:     #4a526b;
+
+  /* Geometry */
+  --radius:     10px;
+  --radius-sm:  6px;
+  --radius-lg:  14px;
+  --node-width: 224px;
+
+  /* Shadows */
+  --shadow:    0 4px 20px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.75);
+
+  /* Typography */
+  --font:      'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+/* ── Reset ────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── App Shell ────────────────────────────────────────────── */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── Toolbar ──────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow-x: auto;
+  /* Subtle gradient under toolbar */
+  box-shadow: 0 1px 0 var(--border), 0 4px 16px rgba(0, 0, 0, 0.3);
+  scrollbar-width: none;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+
+.toolbar-logo {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  /* Subtle glow */
+  text-shadow: 0 0 20px var(--accent-glow);
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.toolbar-nodes {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ── Node Chips (toolbar draggables) ──────────────────────── */
+.node-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px 5px 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: grab;
+  user-select: none;
+  transition:
+    border-color 0.15s ease,
+    background   0.15s ease,
+    transform    0.12s ease,
+    box-shadow   0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.node-chip:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+.node-chip:active {
+  transform: translateY(0);
+  cursor: grabbing;
+}
+
+.node-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.node-chip-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+
+/* ── Canvas ───────────────────────────────────────────────── */
+.canvas-wrapper {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* ── Submit Bar ───────────────────────────────────────────── */
+.submit-bar {
+  padding: 10px 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 -1px 0 var(--border);
+}
+
+.submit-btn {
+  padding: 8px 30px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition:
+    background   0.15s ease,
+    transform    0.12s ease,
+    box-shadow   0.15s ease;
+  box-shadow: 0 2px 14px var(--accent-glow);
+}
+.submit-btn:hover:not(:disabled) {
+  background: #6e8ef7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 22px var(--accent-glow);
+}
+.submit-btn:active:not(:disabled) { transform: translateY(0); }
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.submit-btn-inner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Loading spinner */
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ════════════════════════════════════════════════════════════
+   BASE NODE
+   All nodes share this shell. Individual nodes compose content
+   inside the <node-body>.
+   ════════════════════════════════════════════════════════════ */
+.base-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: var(--node-width);
+  position: relative;    /* required for absolutely-placed handles */
+  transition:
+    border-color 0.15s ease,
+    box-shadow   0.15s ease;
+}
+.base-node:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-lg);
+}
+
+/* React Flow adds .selected when the node is clicked */
+.react-flow__node.selected .base-node {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-lg);
+}
+
+/* ── Node Header ──────────────────────────────────────────── */
+.node-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px 8px;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025),
+    transparent
+  );
+}
+
+.node-header-icon {
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.node-header-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  flex: 1;
+}
+
+/* Right-side colour accent pill */
+.node-header-accent {
+  width: 3px;
+  border-radius: 2px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+/* ── Node Body ────────────────────────────────────────────── */
+.node-body {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Node Fields ──────────────────────────────────────────── */
+.node-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.node-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+/* ── Inputs, Selects, Textareas ───────────────────────────── */
+.node-input,
+.node-select,
+.node-textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 12px;
+  padding: 5px 8px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.node-input:focus,
+.node-select:focus,
+.node-textarea:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.node-input::placeholder,
+.node-textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* Select arrow */
+.node-select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238b93b0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 24px;
+}
+.node-select option { background: var(--surface-2); }
+
+/* Textarea */
+.node-textarea {
+  resize: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  overflow: hidden;   /* hides scrollbar while auto-sizing */
+  min-height: 54px;
+}
+
+/* ── Node description text (LLM node etc.) ────────────────── */
+.node-description {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.node-description strong {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ── Variable Pills (TextNode) ────────────────────────────── */
+.variable-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.variable-pill {
+  font-size: 10px;
+  font-family: var(--font-mono);
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--cyan);
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  border-radius: 4px;
+  padding: 2px 6px;
+  line-height: 1.4;
+}
+
+/* ════════════════════════════════════════════════════════════
+   HANDLE LABELS
+   Positioned absolutely relative to the .base-node wrapper.
+   labelSide='left'  → label is just inside the left edge
+   labelSide='right' → label is just inside the right edge
+   ════════════════════════════════════════════════════════════ */
+.handle-label {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%);
+  /* vertically centred by being inside the same wrapper as the handle */
+}
+.handle-label.left  { left:  14px; }
+.handle-label.right { right: 14px; }
+
+/* ════════════════════════════════════════════════════════════
+   REACT FLOW OVERRIDES
+   ════════════════════════════════════════════════════════════ */
+.react-flow__node {
+  border-radius: var(--radius);
+}
+
+/* Handles */
+.react-flow__handle {
+  width:  10px !important;
+  height: 10px !important;
+  background: var(--surface) !important;
+  border: 2px solid var(--border-hover) !important;
+  border-radius: 50% !important;
+  transition:
+    border-color 0.15s ease !important,
+    background   0.15s ease !important,
+    box-shadow   0.15s ease !important;
+}
+.react-flow__handle:hover,
+.react-flow__handle.connecting {
+  border-color: var(--accent) !important;
+  background:   var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+.react-flow__handle-connecting {
+  border-color: var(--accent) !important;
+  background:   var(--accent-soft) !important;
+}
+
+/* Edges */
+.react-flow__edge-path {
+  stroke: var(--border-hover) !important;
+  stroke-width: 2 !important;
+}
+.react-flow__edge.animated path {
+  stroke: var(--accent) !important;
+  stroke-width: 2 !important;
+}
+.react-flow__edge.selected path {
+  stroke: var(--accent-2) !important;
+}
+.react-flow__connection-path {
+  stroke: var(--accent) !important;
+  stroke-width: 2 !important;
+  stroke-dasharray: 5 4;
+}
+
+/* Background */
+.react-flow__background { background: var(--bg) !important; }
+
+/* Controls */
+.react-flow__controls {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow) !important;
+  overflow: hidden;
+}
+.react-flow__controls-button {
+  background: var(--surface) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border) !important;
+  fill: var(--text-secondary) !important;
+  width: 28px !important;
+  height: 28px !important;
+  transition: background 0.12s ease !important;
+}
+.react-flow__controls-button:hover {
+  background: var(--surface-2) !important;
+  fill: var(--text-primary) !important;
+}
+.react-flow__controls-button:last-child {
+  border-bottom: none !important;
+}
+
+/* MiniMap */
+.react-flow__minimap {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: var(--shadow) !important;
+}
+.react-flow__minimap-mask { fill: rgba(11, 14, 23, 0.7) !important; }
+
+/* ════════════════════════════════════════════════════════════
+   MODAL
+   ════════════════════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn 0.15s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 28px 22px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  animation: slideUp 0.18s ease;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+/* Icon badge */
+.modal-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.modal-icon--success {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--green);
+  border: 1px solid rgba(52, 211, 153, 0.25);
+}
+.modal-icon--error {
+  background: rgba(251, 113, 133, 0.12);
+  color: var(--rose);
+  border: 1px solid rgba(251, 113, 133, 0.25);
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+/* Stats grid */
+.modal-stats {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.modal-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.modal-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.modal-stat-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+}
+
+/* DAG status colours */
+.modal-dag-true  { color: var(--green) !important; }
+.modal-dag-false { color: var(--rose)  !important; }
+
+/* Error text */
+.modal-error {
+  color: var(--rose);
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+.modal-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 18px;
+  line-height: 1.5;
+}
+.modal-hint code {
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+/* Close button */
+.modal-close {
+  width: 100%;
+  padding: 9px;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.modal-close:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hover);
+}
